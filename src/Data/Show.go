@@ -1,12 +1,14 @@
 import (
-	"fmt"
 	"math"
 	"strconv"
 	"strings"
+	"unsafe"
 )
+
 func ShowIntImpl(n int64) string {
-	return fmt.Sprintf("%v", n)
+	return strconv.FormatInt(n, 10)
 }
+
 func ShowNumberImpl(n float64) string {
 	if n == 0 {
 		// JavaScript Number#toString renders both signed zeros as "0".
@@ -23,31 +25,90 @@ func ShowNumberImpl(n float64) string {
 	if absN >= 1e21 || absN < 1e-6 {
 		// Keep the shortest round-tripping digits, with JS notation thresholds
 		// and an unpadded exponent (Go's e-07 becomes JavaScript's e-7).
-		str := strconv.FormatFloat(n, 'e', -1, 64)
+		var buf [32]byte
+		b := strconv.AppendFloat(buf[:0], n, 'e', -1, 64)
+		str := string(b)
 		exponent := strings.IndexByte(str, 'e')
 		return str[:exponent+2] + strings.TrimLeft(str[exponent+2:], "0")
 	}
 
-	str := strconv.FormatFloat(n, 'f', -1, 64)
-	if strings.Contains(str, ".") {
-		return str
+	var buf [32]byte
+	b := strconv.AppendFloat(buf[:0], n, 'f', -1, 64)
+	hasDot := false
+	for _, c := range b {
+		if c == '.' {
+			hasDot = true
+			break
+		}
 	}
-	return str + ".0"
+	if !hasDot {
+		b = append(b, '.', '0')
+	}
+	return string(b)
 }
+
 func ShowCharImpl(c string) string {
-	return fmt.Sprintf("'%s'", c)
+	return "'" + c + "'"
 }
+
 func ShowStringImpl(s string) string {
-	return fmt.Sprintf("%q", s)
+	// Fast path for ASCII strings with standard Go/JS escapes (\n, \r, \t, \\, \").
+	// Falls back to strconv.Quote on any other control or non-ASCII byte so output
+	// stays 100% identical to fmt.Sprintf("%q", s).
+	extra := 2
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if c >= 0x20 && c < 0x7f {
+			if c == '"' || c == '\\' {
+				extra++
+			}
+		} else if c == '\n' || c == '\r' || c == '\t' {
+			extra++
+		} else {
+			return strconv.Quote(s)
+		}
+	}
+	buf := make([]byte, 0, len(s)+extra)
+	buf = append(buf, '"')
+	start := 0
+	for i := 0; i < len(s); i++ {
+		var esc byte
+		switch s[i] {
+		case '"':
+			esc = '"'
+		case '\\':
+			esc = '\\'
+		case '\n':
+			esc = 'n'
+		case '\r':
+			esc = 'r'
+		case '\t':
+			esc = 't'
+		default:
+			continue
+		}
+		if i > start {
+			buf = append(buf, s[start:i]...)
+		}
+		buf = append(buf, '\\', esc)
+		start = i + 1
+	}
+	if start < len(s) {
+		buf = append(buf, s[start:]...)
+	}
+	buf = append(buf, '"')
+	return unsafe.String(unsafe.SliceData(buf), len(buf))
 }
+
 func ShowArrayImpl(f func(interface{}) string, arr []interface{}) string {
-	res := "["
+	var b strings.Builder
+	b.WriteByte('[')
 	for i, v := range arr {
 		if i > 0 {
-			res += ","
+			b.WriteByte(',')
 		}
-		res += f(v)
+		b.WriteString(f(v))
 	}
-	res += "]"
-	return res
+	b.WriteByte(']')
+	return b.String()
 }
