@@ -1,4 +1,4 @@
-func OrdBooleanImpl(lt interface{}, eq interface{}, gt interface{}, x bool, y bool) interface{} {
+func OrdBooleanImpl[T any](lt T, eq T, gt T, x bool, y bool) T {
 	if !x && y {
 		return lt
 	} else if x == y {
@@ -6,7 +6,7 @@ func OrdBooleanImpl(lt interface{}, eq interface{}, gt interface{}, x bool, y bo
 	}
 	return gt
 }
-func OrdIntImpl(lt interface{}, eq interface{}, gt interface{}, x int64, y int64) interface{} {
+func OrdIntImpl[T any](lt T, eq T, gt T, x int64, y int64) T {
 	if x < y { return lt }
 	if x == y { return eq }
 	return gt
@@ -21,7 +21,7 @@ func OrdStringImpl[T any](lt T, eq T, gt T, x string, y string) T {
 	if x == y { return eq }
 	return gt
 }
-func OrdNumberImpl(lt interface{}, eq interface{}, gt interface{}, x float64, y float64) interface{} {
+func OrdNumberImpl[T any](lt T, eq T, gt T, x float64, y float64) T {
 	if x < y { return lt }
 	if x == y { return eq }
 	return gt
