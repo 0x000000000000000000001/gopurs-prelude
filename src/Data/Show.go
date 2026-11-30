@@ -1,4 +1,5 @@
 import (
+	"gopurs/output/gopurs_runtime"
 	"math"
 	"strconv"
 	"strings"
@@ -100,14 +101,28 @@ func ShowStringImpl(s string) string {
 	return unsafe.String(unsafe.SliceData(buf), len(buf))
 }
 
-func ShowArrayImpl(f func(interface{}) string, arr []interface{}) string {
+func ShowArrayImpl(f gopurs_runtime.Value, xsVal gopurs_runtime.Value) string {
+	n := gopurs_runtime.ArrayLength(xsVal)
+	if n == 0 {
+		return "[]"
+	}
 	var b strings.Builder
 	b.WriteByte('[')
-	for i, v := range arr {
-		if i > 0 {
-			b.WriteByte(',')
+	if xsVal.Type == gopurs_runtime.TypeArray {
+		xs := gopurs_runtime.ValueSlice(xsVal)
+		for i, v := range xs {
+			if i > 0 {
+				b.WriteByte(',')
+			}
+			b.WriteString(gopurs_runtime.Apply(f, v).StrVal())
 		}
-		b.WriteString(f(v))
+	} else {
+		for i := 0; i < n; i++ {
+			if i > 0 {
+				b.WriteByte(',')
+			}
+			b.WriteString(gopurs_runtime.Apply(f, gopurs_runtime.ArrayAccess(xsVal, i)).StrVal())
+		}
 	}
 	b.WriteByte(']')
 	return b.String()

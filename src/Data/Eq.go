@@ -1,4 +1,4 @@
-import r "gopurs/output/gopurs_runtime"
+import "gopurs/output/gopurs_runtime"
 
 func refEq(r1 interface{}, r2 interface{}) bool {
 	return r1 == r2
@@ -18,12 +18,12 @@ func EqCharImpl(r1 string, r2 string) bool {
 func EqStringImpl(r1 string, r2 string) bool {
 	return r1 == r2
 }
-func EqArrayImpl(f func(r.Value, r.Value) r.Value, xs []r.Value, ys []r.Value) bool {
+func EqArrayImpl(f func(gopurs_runtime.Value, gopurs_runtime.Value) gopurs_runtime.Value, xs []gopurs_runtime.Value, ys []gopurs_runtime.Value) bool {
 	if len(xs) != len(ys) {
 		return false
 	}
 	for i := range xs {
-		if !r.Unbox[bool](f(xs[i], ys[i])) {
+		if !gopurs_runtime.Unbox[bool](f(xs[i], ys[i])) {
 			return false
 		}
 	}
