@@ -1,6 +1,9 @@
+package prelude
+
 import "gopurs/output/gopurs_runtime"
 
-func ArrayExtend(f gopurs_runtime.Value, xsVal gopurs_runtime.Value) gopurs_runtime.Value {
+// ArrayExtend uses gopurs_runtime for unboxed packed-array dispatch.
+func ArrayExtend(f, xsVal gopurs_runtime.Value) gopurs_runtime.Value {
 	vals := gopurs_runtime.ArrayValues(xsVal)
 	n := len(vals)
 	if n == 0 {

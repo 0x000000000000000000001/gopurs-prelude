@@ -2,9 +2,11 @@ module Test.Utils where
 
 import Prelude
 
-type AlmostEff = Unit -> Unit
+import Effect (Effect)
+
+type AlmostEff = Effect Unit
 
 assert :: String -> Boolean -> AlmostEff
-assert msg condition = if condition then const unit else throwErr msg
+assert msg condition = if condition then pure unit else throwErr msg
 
 foreign import throwErr :: String -> AlmostEff

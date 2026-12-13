@@ -6,6 +6,7 @@ import Data.Ord (abs, signum)
 import Data.Reflectable (reflectType, reifyType)
 import Prim.Boolean (True, False)
 import Prim.Ordering (LT, GT, EQ)
+import Record.Unsafe (unsafeDelete, unsafeGet, unsafeHas, unsafeSet)
 import Test.Data.Generic.Rep (testGenericRep)
 import Test.Utils (AlmostEff, assert)
 import Type.Proxy (Proxy(..))
@@ -17,7 +18,11 @@ main = do
     testOrdUtils
     testIntDivMod
     testIntDegree
+    testIntOverflow
+    testStringSurrogates
+    testArrayOps
     testRecordInstances
+    testRecordUnsafe
     testGenericRep
     testReflectType
     testReifyType
@@ -183,7 +188,69 @@ testArrayBind :: AlmostEff
 testArrayBind = do
   assert "Array bind does not cause RangeError" do
     let
-      _ = do
+      arr = do
         _ <- [unit]
         makeArray 106_000
-    true
+    arr /= []
+
+testIntOverflow :: AlmostEff
+testIntOverflow = do
+  let
+    maxInt = top :: Int
+    minInt = bottom :: Int
+    addOp = (+) :: Int -> Int -> Int
+    subOp = (-) :: Int -> Int -> Int
+    mulOp = (*) :: Int -> Int -> Int
+  assert "Bounded top Int" $ maxInt == 2147483647
+  assert "Bounded bottom Int" $ minInt == -2147483648
+  assert "Int add wraps at top" $ addOp maxInt 1 == minInt
+  assert "Int sub wraps at bottom" $ subOp minInt 1 == maxInt
+  assert "Int negate bottom wraps to bottom" $ negate minInt == minInt
+  assert "Int mul mid-size wrap" $ mulOp 65536 65536 == 0
+  assert "Int mul 46341^2 wrap" $ mulOp 46341 46341 == -2147479015
+  assert "Int mul huge top^2 matches JS float rounding" $ mulOp maxInt maxInt == 0
+  assert "Int mul huge bottom^2" $ mulOp minInt minInt == 0
+  assert "Int mul huge 1000000007 * 1000000009 matches JS" $ mulOp 1000000007 1000000009 == 1628479488
+  assert "Int mul huge -2147483647 * 2147483646 matches JS" $ mulOp (-2147483647) 2147483646 == -2147483648
+
+testStringSurrogates :: AlmostEff
+testStringSurrogates = do
+  let
+    hi = "\xd834"
+    lo = "\xdf06"
+    joined = hi <> lo
+  assert "Surrogate pair concatenation merges to supplementary code point" $ joined == "\x1d306"
+  assert "Surrogate pair concatenation with prefix and suffix" $ ("a" <> hi) <> (lo <> "z") == "a\x1d306z"
+  assert "Surrogate pair concatenation with empty middle" $ ((hi <> "") <> lo) == "\x1d306"
+  assert "Reverse surrogate order stays distinct" $ (lo <> hi) /= "\x1d306"
+  assert "ASCII string concatenation" $ ("hello" <> " " <> "world") == "hello world"
+
+testArrayOps :: AlmostEff
+testArrayOps = do
+  assert "Eq Array Int equal" $ [1, 2, 3] == [1, 2, 3]
+  assert "Eq Array Int unequal element" $ [1, 2, 3] /= [1, 2, 4]
+  assert "Eq Array Int unequal length" $ [1, 2] /= [1, 2, 3]
+  assert "Eq Array String" $ ["a", "b"] == ["a", "b"]
+  assert "Eq Array Record" $ [{ a: 1, b: "x" }] == [{ a: 1, b: "x" }]
+  assert "Semigroup Array concat" $ ([1, 2] <> [3, 4]) == [1, 2, 3, 4]
+  assert "Semigroup Array concat empty left" $ ([] <> [1, 2]) == [1, 2]
+  assert "Semigroup Array concat empty right" $ ([1, 2] <> []) == [1, 2]
+  assert "Semigroup Array String concat" $ (["a"] <> ["b", "c"]) == ["a", "b", "c"]
+  assert "Functor Array map" $ map (_ + 1) [1, 2, 3] == [2, 3, 4]
+  assert "Apply Array" $ ([(_ + 1), (_ * 10)] <*> [2, 3]) == [3, 4, 20, 30]
+  assert "Bind Array" $ ([1, 2, 3] >>= \x -> [x, x * 10]) == [1, 10, 2, 20, 3, 30]
+  assert "Show Array empty" $ show ([] :: Array Int) == "[]"
+  assert "Show Array Int" $ show [1, 2, 3] == "[1,2,3]"
+  assert "Show Array String" $ show ["a", "b\nc"] == "[\"a\",\"b\\nc\"]"
+
+testRecordUnsafe :: AlmostEff
+testRecordUnsafe = do
+  let rec = { a: 1, b: "hello" }
+  assert "unsafeHas present" $ unsafeHas "a" rec
+  assert "unsafeHas missing" $ not (unsafeHas "c" rec)
+  assert "unsafeGet Int" $ (unsafeGet "a" rec :: Int) == 1
+  assert "unsafeGet String" $ (unsafeGet "b" rec :: String) == "hello"
+  let rec2 = unsafeSet "c" true rec :: { a :: Int, b :: String, c :: Boolean }
+  assert "unsafeSet adds field" $ unsafeHas "c" rec2 && rec2.c == true && rec2.a == 1
+  let rec3 = unsafeDelete "b" rec :: { a :: Int }
+  assert "unsafeDelete removes field" $ not (unsafeHas "b" rec3) && unsafeHas "a" rec3 && rec3.a == 1

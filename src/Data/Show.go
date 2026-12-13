@@ -1,3 +1,5 @@
+package prelude
+
 import (
 	"gopurs/output/gopurs_runtime"
 	"math"
@@ -101,7 +103,8 @@ func ShowStringImpl(s string) string {
 	return unsafe.String(unsafe.SliceData(buf), len(buf))
 }
 
-func ShowArrayImpl(f gopurs_runtime.Value, xsVal gopurs_runtime.Value) string {
+// ShowArrayImpl uses gopurs_runtime for unboxed packed-array dispatch.
+func ShowArrayImpl(f, xsVal gopurs_runtime.Value) string {
 	n := gopurs_runtime.ArrayLength(xsVal)
 	if n == 0 {
 		return "[]"

@@ -1,8 +1,9 @@
-import "gopurs/output/gopurs_runtime"
+package prelude
 
-func IntSub(x int64, y int64) int64 {
-	return gopurs_runtime.IntSub(x, y)
+func IntSub(x, y int64) int64 {
+	return int64(int32(x - y))
 }
-func NumSub(x float64, y float64) float64 {
+
+func NumSub(x, y float64) float64 {
 	return x - y
 }

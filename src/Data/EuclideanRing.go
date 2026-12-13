@@ -1,4 +1,7 @@
+package prelude
+
 import "math"
+
 func IntDegree(x int64) int64 {
 	if x < 0 {
 		x = -x
@@ -8,7 +11,8 @@ func IntDegree(x int64) int64 {
 	}
 	return x
 }
-func IntDiv(x int64, y int64) int64 {
+
+func IntDiv(x, y int64) int64 {
 	if y == 0 {
 		return 0
 	}
@@ -17,7 +21,8 @@ func IntDiv(x int64, y int64) int64 {
 	}
 	return int64(-math.Floor(float64(x) / float64(-y)))
 }
-func IntMod(x int64, y int64) int64 {
+
+func IntMod(x, y int64) int64 {
 	if y == 0 {
 		return 0
 	}
@@ -26,6 +31,7 @@ func IntMod(x int64, y int64) int64 {
 	}
 	return ((x % y) + y) % y
 }
-func NumDiv(n1 float64, n2 float64) float64 {
+
+func NumDiv(n1, n2 float64) float64 {
 	return n1 / n2
 }

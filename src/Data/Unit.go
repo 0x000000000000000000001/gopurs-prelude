@@ -1,1 +1,3 @@
-var Unit interface{} = nil
+package prelude
+
+var Unit any = nil

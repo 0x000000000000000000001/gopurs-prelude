@@ -1,7 +1,8 @@
-package Record_Unsafe
+package recordunsafe
 
 import "gopurs/output/gopurs_runtime"
 
+// Open-row dynamic record operations require gopurs_runtime record primitives.
 func UnsafeHas(label string, v gopurs_runtime.Value) bool {
 	m := gopurs_runtime.RecordToMap(v)
 	_, ok := m[label]
@@ -12,7 +13,7 @@ func UnsafeGet(label string, v gopurs_runtime.Value) gopurs_runtime.Value {
 	return gopurs_runtime.RecordGet(v, label)
 }
 
-func UnsafeSet(label string, val gopurs_runtime.Value, v gopurs_runtime.Value) gopurs_runtime.Value {
+func UnsafeSet(label string, val, v gopurs_runtime.Value) gopurs_runtime.Value {
 	return gopurs_runtime.RecordSet(v, label, val)
 }
 

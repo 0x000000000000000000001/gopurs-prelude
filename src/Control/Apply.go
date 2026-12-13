@@ -1,6 +1,9 @@
+package prelude
+
 import "gopurs/output/gopurs_runtime"
 
-func ArrayApply(fsVal gopurs_runtime.Value, xsVal gopurs_runtime.Value) gopurs_runtime.Value {
+// ArrayApply uses gopurs_runtime for unboxed packed-array dispatch.
+func ArrayApply(fsVal, xsVal gopurs_runtime.Value) gopurs_runtime.Value {
 	fn := gopurs_runtime.ArrayLength(fsVal)
 	xn := gopurs_runtime.ArrayLength(xsVal)
 	if fn == 0 || xn == 0 {

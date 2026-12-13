@@ -1,29 +1,31 @@
-import "gopurs/output/gopurs_runtime"
+package prelude
 
-func refEq(r1 interface{}, r2 interface{}) bool {
+func EqBooleanImpl(r1, r2 bool) bool {
 	return r1 == r2
 }
-func EqBooleanImpl(r1 bool, r2 bool) bool {
+
+func EqIntImpl(r1, r2 int64) bool {
 	return r1 == r2
 }
-func EqIntImpl(r1 int64, r2 int64) bool {
+
+func EqNumberImpl(r1, r2 float64) bool {
 	return r1 == r2
 }
-func EqNumberImpl(r1 float64, r2 float64) bool {
+
+func EqCharImpl(r1, r2 string) bool {
 	return r1 == r2
 }
-func EqCharImpl(r1 string, r2 string) bool {
+
+func EqStringImpl(r1, r2 string) bool {
 	return r1 == r2
 }
-func EqStringImpl(r1 string, r2 string) bool {
-	return r1 == r2
-}
-func EqArrayImpl(f func(gopurs_runtime.Value, gopurs_runtime.Value) gopurs_runtime.Value, xs []gopurs_runtime.Value, ys []gopurs_runtime.Value) bool {
+
+func EqArrayImpl[T any](f func(T, T) bool, xs, ys []T) bool {
 	if len(xs) != len(ys) {
 		return false
 	}
 	for i := range xs {
-		if !gopurs_runtime.Unbox[bool](f(xs[i], ys[i])) {
+		if !f(xs[i], ys[i]) {
 			return false
 		}
 	}

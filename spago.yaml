@@ -1,1 +1,15 @@
-spago.go.yaml
+package:
+  name: prelude
+  dependencies: []
+
+  test:
+    main: Test.Main
+    dependencies:
+      - effect
+
+workspace:
+  packageSet:
+    registry: 77.10.1
+  extraPackages:
+    effect:
+      path: "../gopurs-effect"

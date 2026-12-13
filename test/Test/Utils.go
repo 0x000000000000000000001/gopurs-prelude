@@ -1,7 +1,5 @@
-package Test_Utils
+package maintest
 
-func ThrowErr(msg string) func(interface{}) interface{} {
-	return func(interface{}) interface{} {
-		panic(msg)
-	}
+func ThrowErr(msg string) {
+	panic(msg)
 }

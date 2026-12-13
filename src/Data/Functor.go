@@ -1,6 +1,9 @@
+package prelude
+
 import "gopurs/output/gopurs_runtime"
 
-func ArrayMap(f gopurs_runtime.Value, xsVal gopurs_runtime.Value) gopurs_runtime.Value {
+// ArrayMap uses gopurs_runtime for unboxed packed-array dispatch.
+func ArrayMap(f, xsVal gopurs_runtime.Value) gopurs_runtime.Value {
 	n := gopurs_runtime.ArrayLength(xsVal)
 	if n == 0 {
 		return gopurs_runtime.Array(nil)

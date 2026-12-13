@@ -1,6 +1,8 @@
+package prelude
+
 import "gopurs/output/gopurs_runtime"
 
-func OrdBooleanImpl[T any](lt T, eq T, gt T, x bool, y bool) T {
+func OrdBooleanImpl[T any](lt, eq, gt T, x, y bool) T {
 	if !x && y {
 		return lt
 	} else if x == y {
@@ -8,27 +10,49 @@ func OrdBooleanImpl[T any](lt T, eq T, gt T, x bool, y bool) T {
 	}
 	return gt
 }
-func OrdIntImpl[T any](lt T, eq T, gt T, x int64, y int64) T {
-	if x < y { return lt }
-	if x == y { return eq }
+
+func OrdIntImpl[T any](lt, eq, gt T, x, y int64) T {
+	if x < y {
+		return lt
+	}
+	if x == y {
+		return eq
+	}
 	return gt
 }
-func OrdCharImpl[T any](lt T, eq T, gt T, x string, y string) T {
-	if x < y { return lt }
-	if x == y { return eq }
+
+func OrdCharImpl[T any](lt, eq, gt T, x, y string) T {
+	if x < y {
+		return lt
+	}
+	if x == y {
+		return eq
+	}
 	return gt
 }
-func OrdStringImpl[T any](lt T, eq T, gt T, x string, y string) T {
-	if x < y { return lt }
-	if x == y { return eq }
+
+func OrdStringImpl[T any](lt, eq, gt T, x, y string) T {
+	if x < y {
+		return lt
+	}
+	if x == y {
+		return eq
+	}
 	return gt
 }
-func OrdNumberImpl[T any](lt T, eq T, gt T, x float64, y float64) T {
-	if x < y { return lt }
-	if x == y { return eq }
+
+func OrdNumberImpl[T any](lt, eq, gt T, x, y float64) T {
+	if x < y {
+		return lt
+	}
+	if x == y {
+		return eq
+	}
 	return gt
 }
-func OrdArrayImpl(f gopurs_runtime.Value, xsVal gopurs_runtime.Value, ysVal gopurs_runtime.Value) int64 {
+
+// OrdArrayImpl uses gopurs_runtime for unboxed packed-array dispatch.
+func OrdArrayImpl(f, xsVal, ysVal gopurs_runtime.Value) int64 {
 	xlen := gopurs_runtime.ArrayLength(xsVal)
 	ylen := gopurs_runtime.ArrayLength(ysVal)
 	limit := xlen
